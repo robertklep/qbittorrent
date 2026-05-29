@@ -4,7 +4,10 @@
   "description": "qBittorrent API v2 client",
   "author": "Robert Klep <robert@klep.name>",
   "license": "MIT",
-  "repository": "robertklep/qbittorrent",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/robertklep/qbittorrent.git"
+  },
   "main": "./dist/client.js",
   "types": "./dist/client.d.ts",
   "files": [
