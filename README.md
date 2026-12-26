@@ -18,14 +18,22 @@ TypeScript:
 ```typescript
 import { qBittorrentClient } from '@robertklep/qbittorrent';
 
+# log in with username/password
 const client = new qBittorrentClient('http://127.0.0.1:8080', 'username', 'password');
+
+# log in with API key
+const client = new qBittorrentClient('http://127.0.0.1:8080', 'APIKEY');
 ```
 
 JavaScript:
 ```javascript
 const { qBittorrentClient } = require('@robertklep/qbittorrent');
 
+# log in with username/password
 const client = new qBittorrentClient('http://127.0.0.1:8080', 'username', 'password');
+
+# log in with API key
+const client = new qBittorrentClient('http://127.0.0.1:8080', 'APIKEY');
 ```
 
 There is no need to explicitly call `client.auth.login()`, the client will log in automatically on the first API call.
@@ -158,7 +166,7 @@ export declare class qBittorrentClient {
     transfer: qBittorrentTransferClient;
     torrents: qBittorrentTorrentsClient;
     search: qBittorrentSearchClient;
-    constructor(url: string, username?: string, password?: string);
+    constructor(url: string, username_or_apikey?: string, password?: string);
     request(method: string, data?: RequestData, options?: RequestOptions): Promise<any>;
 }
 declare class qBittorrentSubClient {

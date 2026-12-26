@@ -22,7 +22,7 @@ var __classPrivateFieldGet = (this && this.__classPrivateFieldGet) || function (
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-var _qBittorrentClient_url, _qBittorrentClient_username, _qBittorrentClient_password, _qBittorrentClient_SID;
+var _qBittorrentClient_url, _qBittorrentClient_apikey, _qBittorrentClient_username, _qBittorrentClient_password, _qBittorrentClient_SID;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.qBittorrentClient = void 0;
 const needle_1 = __importDefault(require("needle"));
@@ -38,12 +38,21 @@ class qBittorrentClient {
     constructor(url, username = '', password = '') {
         // private properties
         _qBittorrentClient_url.set(this, void 0);
-        _qBittorrentClient_username.set(this, void 0);
-        _qBittorrentClient_password.set(this, void 0);
+        _qBittorrentClient_apikey.set(this, '');
+        _qBittorrentClient_username.set(this, '');
+        _qBittorrentClient_password.set(this, '');
         _qBittorrentClient_SID.set(this, '');
         __classPrivateFieldSet(this, _qBittorrentClient_url, url.replace(/\/$/, ''), "f");
-        __classPrivateFieldSet(this, _qBittorrentClient_username, username, "f");
-        __classPrivateFieldSet(this, _qBittorrentClient_password, password, "f");
+        if (username && password) {
+            __classPrivateFieldSet(this, _qBittorrentClient_username, username, "f");
+            __classPrivateFieldSet(this, _qBittorrentClient_password, password, "f");
+            __classPrivateFieldSet(this, _qBittorrentClient_apikey, '', "f");
+        }
+        else if (username) {
+            __classPrivateFieldSet(this, _qBittorrentClient_username, '', "f");
+            __classPrivateFieldSet(this, _qBittorrentClient_password, '', "f");
+            __classPrivateFieldSet(this, _qBittorrentClient_apikey, username, "f");
+        }
         // instantiate subclients
         this.auth = new qBittorrentAuthClient(this);
         this.app = new qBittorrentAppClient(this);
@@ -56,22 +65,18 @@ class qBittorrentClient {
     request(method_1) {
         return __awaiter(this, arguments, void 0, function* (method, data = {}, options = {}) {
             // make sure we're logged in
-            if (!__classPrivateFieldGet(this, _qBittorrentClient_SID, "f") && method !== '/auth/login') {
+            if (!__classPrivateFieldGet(this, _qBittorrentClient_SID, "f") && !__classPrivateFieldGet(this, _qBittorrentClient_apikey, "f") && method !== '/auth/login') {
                 yield this.auth.login(__classPrivateFieldGet(this, _qBittorrentClient_username, "f"), __classPrivateFieldGet(this, _qBittorrentClient_password, "f"));
                 if (!__classPrivateFieldGet(this, _qBittorrentClient_SID, "f")) {
                     throw Error('unable to get session id');
                 }
             }
             const url = __classPrivateFieldGet(this, _qBittorrentClient_url, "f") + '/api/v2/' + method.replace(/^\//, '');
-            const response = yield (0, needle_1.default)('post', url, data, Object.assign({}, options, {
-                headers: {
-                    referer: __classPrivateFieldGet(this, _qBittorrentClient_url, "f"),
-                    origin: __classPrivateFieldGet(this, _qBittorrentClient_url, "f"),
-                },
+            const response = yield (0, needle_1.default)('post', url, data, Object.assign({}, options, Object.assign({ headers: Object.assign({ referer: __classPrivateFieldGet(this, _qBittorrentClient_url, "f"), origin: __classPrivateFieldGet(this, _qBittorrentClient_url, "f") }, (__classPrivateFieldGet(this, _qBittorrentClient_apikey, "f") ? { Authorization: `Bearer ${__classPrivateFieldGet(this, _qBittorrentClient_apikey, "f")}` } : {})) }, (__classPrivateFieldGet(this, _qBittorrentClient_apikey, "f") ? {} : {
                 cookies: {
                     SID: __classPrivateFieldGet(this, _qBittorrentClient_SID, "f")
                 }
-            }));
+            }))));
             if (response.statusCode !== 200 && response.statusCode !== 204) {
                 const error = new qBittorrentClientError(`${response.statusCode} ${response.body}`);
                 error.statusCode = response.statusCode;
@@ -92,7 +97,7 @@ class qBittorrentClient {
     }
 }
 exports.qBittorrentClient = qBittorrentClient;
-_qBittorrentClient_url = new WeakMap(), _qBittorrentClient_username = new WeakMap(), _qBittorrentClient_password = new WeakMap(), _qBittorrentClient_SID = new WeakMap();
+_qBittorrentClient_url = new WeakMap(), _qBittorrentClient_apikey = new WeakMap(), _qBittorrentClient_username = new WeakMap(), _qBittorrentClient_password = new WeakMap(), _qBittorrentClient_SID = new WeakMap();
 class qBittorrentSubClient {
     constructor(client) {
         this.client = client;

@@ -79,8 +79,9 @@ function join(s : string[] | string | number[] | number, separator = '|') {
 export class qBittorrentClient {
   // private properties
   #url      : string;
-  #username : string;
-  #password : string;
+  #apikey   : string = '';
+  #username : string = '';
+  #password : string = '';
   #SID      = '';
 
   // API method levels
@@ -94,8 +95,15 @@ export class qBittorrentClient {
 
   constructor(url : string, username = '', password = '') {
     this.#url      = url.replace(/\/$/, '');
-    this.#username = username;
-    this.#password = password;
+    if (username && password) {
+      this.#username = username;
+      this.#password = password;
+      this.#apikey   = '';
+    } else if (username) {
+      this.#username = '';
+      this.#password = '';
+      this.#apikey   = username;
+    }
     // instantiate subclients
     this.auth      = new qBittorrentAuthClient(this);
     this.app       = new qBittorrentAppClient(this);
@@ -108,7 +116,7 @@ export class qBittorrentClient {
 
   async request(method : string, data : RequestData = {}, options : RequestOptions = {}) {
     // make sure we're logged in
-    if (! this.#SID && method !== '/auth/login') {
+    if (! this.#SID && ! this.#apikey && method !== '/auth/login') {
       await this.auth.login(this.#username, this.#password);
       if (! this.#SID) {
         throw Error('unable to get session id');
@@ -119,10 +127,15 @@ export class qBittorrentClient {
       headers : {
         referer : this.#url,
         origin  : this.#url,
+        ...(this.#apikey ? { Authorization: `Bearer ${this.#apikey}` } : {})
       },
-      cookies : {
-        SID : this.#SID
-      }
+      ...(
+        this.#apikey ? {} : {
+          cookies : {
+            SID: this.#SID
+          }
+        }
+      )
     }));
 
     if (response.statusCode !== 200 && response.statusCode !== 204) {
